@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onam uchun — Sokin xotiralar xonasi</title>
+<style>
+:root{--ink:#433d37;--muted:#81786f;--paper:#fbfaf7;--line:#e7e0d6;--accent:#9a7658;--accent2:#d7c5ae}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f4f1ec;color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;background:#f5f3ef;cursor:crosshair}
+#topbar{position:absolute;z-index:5;top:14px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.brand,.tools{pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.88);border:1px solid rgba(222,214,204,.9);box-shadow:0 8px 30px rgba(69,54,40,.08);backdrop-filter:blur(14px);border-radius:15px;padding:9px 12px}
+.brand{gap:10px}.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#efe4d6,#d6c0a7);display:grid;place-items:center;font-size:18px}
+.brand strong{display:block;font-size:13px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.tools{flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:9px 12px;transition:.18s ease}
+button:hover{transform:translateY(-1px);border-color:#cbb69d;background:#fffdf9}
+button.primary{background:#80644d;color:white;border-color:#80644d}button.primary:hover{background:#6f563f}
+button.soft{background:#f5efe8;border-color:#e8ded1}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.toolbtn{font-size:12px;white-space:nowrap}.toolbtn .ico{margin-right:5px}
+#hint{position:absolute;z-index:3;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.84);border:1px solid rgba(224,216,207,.9);border-radius:999px;padding:9px 15px;font-size:12px;color:#6e645b;box-shadow:0 8px 24px rgba(50,40,30,.08);text-align:center;backdrop-filter:blur(10px);max-width:calc(100% - 28px)}
+#crosshair{position:absolute;z-index:2;left:50%;top:50%;width:7px;height:7px;border:1px solid rgba(88,75,64,.55);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:.45}
+#startScreen{position:absolute;z-index:10;inset:0;display:grid;place-items:center;background:linear-gradient(130deg,rgba(245,241,235,.92),rgba(230,222,212,.84));padding:20px}
+.welcome{width:min(510px,100%);background:rgba(255,255,255,.94);border:1px solid #e8dfd5;border-radius:22px;box-shadow:0 24px 80px rgba(67,51,36,.16);padding:30px;text-align:center}
+.welcome .symbol{width:66px;height:66px;border-radius:21px;margin:0 auto 16px;display:grid;place-items:center;font-size:31px;background:linear-gradient(145deg,#f2e8dc,#d8c3ac)}
+.welcome h1{font-family:Georgia,serif;font-weight:500;font-size:29px;margin:0 0 9px;color:#514437}.welcome p{color:#81776e;line-height:1.65;font-size:14px;margin:0 auto 20px;max-width:390px}
+.welcome .actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.mini-note{font-size:11px;color:#9a9086;margin-top:17px}
+.overlay{position:absolute;z-index:11;inset:0;background:rgba(48,41,35,.25);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px)}
+.modal{width:min(680px,100%);max-height:min(86vh,850px);overflow:auto;background:#fffdfa;border:1px solid #e9dfd4;border-radius:19px;box-shadow:0 24px 80px rgba(38,30,23,.22);padding:21px}
+.modalhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}.modalhead h2{font-family:Georgia,serif;font-weight:500;font-size:24px;margin:0 0 5px}.modalhead p{margin:0;color:#8a8076;font-size:12px;line-height:1.45}.close{width:35px;height:35px;padding:0;border-radius:50%;font-size:20px}
+#photoSlots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.slot{border:1px solid #e6ddd2;background:#faf7f2;border-radius:12px;overflow:hidden;min-width:0}.slot img{width:100%;aspect-ratio:4/3;display:block;object-fit:cover;background:#eee7dd}.slot .slotmeta{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px;font-size:10px;color:#786d62}.slot button{margin:0 6px 7px;width:calc(100% - 12px);font-size:10px;padding:7px 5px}
+#multiPhotos{display:none}.modalfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.subtle{font-size:11px;color:#8e847a;line-height:1.5}
+#letterText{width:100%;min-height:250px;resize:vertical;border:1px solid #e4d9cc;border-radius:12px;background:#fffefa;padding:16px;color:#574d43;font:16px/1.75 Georgia,serif;outline:none}#letterText:focus{border-color:#b99a79;box-shadow:0 0 0 3px rgba(185,154,121,.13)}
+.letterintro{font-family:Georgia,serif;color:#8b735e;font-style:italic;margin:0 0 12px;font-size:14px}
+.musicrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eee7df}.musicrow:last-child{border:0}.musicicon{width:43px;height:43px;border-radius:14px;background:#f2e8dd;display:grid;place-items:center;font-size:20px}.musicrow .desc{flex:1}.musicrow b{font-size:13px}.musicrow small{display:block;color:#8a8076;font-size:11px;margin-top:4px}.musicrow input[type=range]{width:120px;accent-color:#927252}.musicrow input[type=file]{max-width:180px;font-size:11px}
+#audioFile{display:none}
+#toast{position:absolute;z-index:12;left:50%;bottom:70px;transform:translateX(-50%);background:#443b33;color:#fff;border-radius:10px;padding:9px 13px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}
+@media(max-width:700px){#topbar{top:8px;left:8px;right:8px;align-items:flex-start}.brand{padding:7px}.brand small{display:none}.tools{padding:6px;gap:5px}.toolbtn{font-size:10px;padding:7px 8px}.toolbtn .ico{display:none}#photoSlots{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome{padding:24px 18px}.welcome h1{font-size:25px}#hint{font-size:10px;bottom:10px}}
+
+#mobileControls{display:none;position:absolute;z-index:7;left:0;right:0;bottom:18px;height:158px;pointer-events:none;touch-action:none}
+#joyBase{position:absolute;left:20px;bottom:0;width:138px;height:138px;border-radius:50%;background:#ffffffa8;border:2px solid #a88b70;box-shadow:0 6px 25px #49372522;pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:43px;top:43px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#a98a6b,#72563f);border:2px solid #fff;box-shadow:0 3px 10px #49372555;pointer-events:none}
+#mobileButtons{position:absolute;right:18px;bottom:7px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+#mobileButtons button{width:76px;height:52px;padding:4px;background:#fffdf0e8;border:1px solid #a88b70;border-radius:15px;font-size:12px;font-weight:700;touch-action:none;box-shadow:0 4px 16px #49372522}
+#mobileButtons button:active{background:#80644d;color:white}
+#lookHint{display:none;position:absolute;right:105px;bottom:168px;color:#6e645b;background:#ffffffb8;border-radius:10px;padding:6px 9px;font-size:10px;pointer-events:none}
+@media (pointer:coarse), (max-width:800px){
+ #mobileControls{display:block}
+ #hint{bottom:184px;font-size:10px;max-width:60%;left:50%;white-space:normal}
+ #topbar{top:7px;left:7px;right:7px;gap:5px;align-items:flex-start}
+ .brand{padding:7px 9px}.brand strong{font-size:10px}.brand small{font-size:9px}
+ .tools{padding:5px;gap:4px;max-width:68%;flex-wrap:wrap}
+ .toolbtn{font-size:10px;padding:7px 8px}
+ #photoSlots{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .modal{padding:14px;max-height:88vh}
+ #lookHint{display:block}
+}
+
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="3D sokin xona"></canvas>
+<div id="topbar">
+  <div class="brand"><div class="brandmark">♡</div><div><strong>ONAM UCHUN</strong><small>Sokin xotiralar xonasi</small></div></div>
+  <div class="tools">
+    <button class="toolbtn" id="photosBtn"><span class="ico">▧</span>Rasmlar <span id="photoCount">0/10</span></button>
+    <button class="toolbtn" id="letterBtn"><span class="ico">✉</span>Onamga xat</button>
+    <button class="toolbtn" id="musicBtn"><span class="ico">♫</span><span id="musicBtnText">Musiqa</span></button>
+  </div>
+</div>
+<div id="crosshair"></div>
+
+<div id="mobileControls" aria-label="Telefon boshqaruvi">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="lookHint">O‘ng tomonni suring — qarash</div>
+  <div id="mobileButtons">
+    <button id="sprintTouch">TEZ</button>
+    <button id="upTouch">OLDINGA</button>
+  </div>
+</div>
+
+<div id="hint">W A S D — yurish · Sichqonchani o‘ngga sursangiz o‘ngga, chapga sursangiz chapga qaraysiz · ESC — kursorni qaytarish</div>
+<div id="toast"></div>
+
+<div id="startScreen">
+  <div class="welcome">
+    <div class="symbol">♡</div>
+    <h1>Onajonim uchun</h1>
+    <p>Oppoq devorlar, iliq yog‘och pol va eng aziz xotiralar uchun kichkina sokin xona. Rasmlaringizni joylang, maktubingizni yozing va mayin musiqani tinglang.</p>
+    <div class="actions"><button class="primary" id="enterBtn">Xonaga kirish</button><button class="soft" id="welcomePhotosBtn">Rasmlarni joylash</button></div>
+    <div class="mini-note">Kompyuterda WASD bilan yuring, sichqoncha bilan atrofga qarang.</div>
+  </div>
+</div>
+
+<div class="overlay" id="photosOverlay">
+  <div class="modal">
+    <div class="modalhead"><div><h2>Xotiralar devori</h2><p>Kompyuteringizdan 10 tagacha surat tanlang. Har bir surat xonadagi o‘z ramkasida ko‘rinadi.</p></div><button class="close" data-close="photosOverlay">×</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="primary" id="chooseManyBtn">Bir nechta rasm tanlash</button><button class="soft" id="clearPhotosBtn">Hammasini tozalash</button><input id="multiPhotos" type="file" accept="image/*" multiple></div>
+    <div id="photoSlots"></div>
+    <div class="modalfoot"><span class="subtle">Rasmlar faqat shu brauzerda ochiladi, internetga yuborilmaydi. Qayta ochganda yana tanlash mumkin.</span><button data-close="photosOverlay">Tayyor</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="letterOverlay">
+  <div class="modal">
+    <div class="modalhead"><div><h2>Onamga maktub</h2><p>Bu xatni o‘zingiz xohlagan so‘zlar bilan o‘zgartirib saqlashingiz mumkin.</p></div><button class="close" data-close="letterOverlay">×</button></div>
+    <p class="letterintro">Mehr bilan, farzandingizdan…</p>
+    <textarea id="letterText" spellcheck="false">Assalomu alaykum, mehribon onajonim!
+
+Sizga ushbu kichkina xonani mehrim va minnatdorchiligim ramzi sifatida tayyorladim. Har bir surat — men uchun qadrli xotira, har bir lahza esa sizning mehringizni eslatadi.
+
+Doimo sog‘-salomat, baxtli va xotirjam bo‘ling. Menga bergan mehringiz, sabringiz va duolaringiz uchun cheksiz rahmat.
+
+Sizni juda yaxshi ko‘raman, onajon!
+
+Mehr bilan, farzandingiz.</textarea>
+    <div class="modalfoot"><span class="subtle">Xat brauzeringizda saqlanadi.</span><div style="display:flex;gap:8px"><button data-close="letterOverlay">Yopish</button><button class="primary" id="saveLetterBtn">Xatni saqlash</button></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="musicOverlay">
+  <div class="modal" style="max-width:540px">
+    <div class="modalhead"><div><h2>Mayin musiqa</h2><p>Sokin, past ovozli fon musiqasi. Ovoz darajasini o‘zingiz sozlang.</p></div><button class="close" data-close="musicOverlay">×</button></div>
+    <div class="musicrow"><div class="musicicon">♫</div><div class="desc"><b>Mayin ambient kuy</b><small>Dastur ichida yaratilgan sokin, cholg‘usimon ohang.</small></div><button id="ambientBtn" class="primary">▶ Tinglash</button></div>
+    <div class="musicrow"><div class="musicicon">♪</div><div class="desc"><b>O‘zingizning musiqangiz</b><small>Kompyuterdan MP3, WAV yoki boshqa audio fayl tanlang.</small></div><button id="chooseAudioBtn">Fayl tanlash</button><input id="audioFile" type="file" accept="audio/*"></div>
+    <div class="musicrow"><div class="desc"><b>Ovoz balandligi</b><small>Mayin eshitilishi uchun past darajani tavsiya qilamiz.</small></div><input id="volumeSlider" type="range" min="0" max="35" value="12"></div>
+    <div class="modalfoot"><span id="musicStatus" class="subtle">Musiqa hozir o‘chiq.</span><button data-close="musicOverlay">Tayyor</button></div>
+  </div>
+</div>
+<audio id="uploadedAudio" loop></audio>
+
+<script>
+(() => {
+'use strict';
+const canvas=document.getElementById('scene');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){document.getElementById('hint').textContent='Brauzeringiz WebGL ni qo‘llab-quvvatlamaydi. Chrome yoki Edge dan foydalaning.';return;}
+
+const vertexShader=`
+attribute vec3 aPosition; attribute vec2 aUV; attribute vec3 aNormal; attribute vec3 aColor;
+uniform mat4 uMVP; varying vec2 vUV; varying vec3 vNormal; varying vec3 vColor;
+void main(){gl_Position=uMVP*vec4(aPosition,1.0);vUV=aUV;vNormal=aNormal;vColor=aColor;}
+`;
+const fragmentShader=`
+precision mediump float; uniform sampler2D uTexture; uniform float uUseTexture; uniform float uLight;
+varying vec2 vUV; varying vec3 vNormal; varying vec3 vColor;
+void main(){vec4 base=mix(vec4(vColor,1.0),texture2D(uTexture,vUV),uUseTexture);float sun=0.78+0.22*abs(dot(normalize(vNormal),normalize(vec3(-0.35,0.8,0.45))));gl_FragColor=vec4(base.rgb*sun*uLight,base.a);}
+`;
+function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vertexShader));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragmentShader));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+const loc={pos:gl.getAttribLocation(program,'aPosition'),uv:gl.getAttribLocation(program,'aUV'),normal:gl.getAttribLocation(program,'aNormal'),color:gl.getAttribLocation(program,'aColor'),mvp:gl.getUniformLocation(program,'uMVP'),tex:gl.getUniformLocation(program,'uTexture'),use:gl.getUniformLocation(program,'uUseTexture'),light:gl.getUniformLocation(program,'uLight')};
+gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.clearColor(0.94,0.93,0.91,1);
+const meshes=[];
+function vec3norm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function makeTexture(source,repeat=false){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);return t;}
+function updateTexture(t,source){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);}
+function addQuad(points,color=[1,1,1],texture=null,uv=[[0,0],[1,0],[1,1],[0,1]],light=1){const a=points[0],b=points[1],c=points[2];const n=vec3norm(cross([b[0]-a[0],b[1]-a[1],b[2]-a[2]],[c[0]-a[0],c[1]-a[1],c[2]-a[2]]));const order=[0,1,2,0,2,3];const data=[];for(const i of order){data.push(...points[i],...uv[i],...n,...color);}const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);meshes.push({buffer,texture,count:6,light});}
+function color(hex){const h=hex.replace('#','');return [parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];}
+
+// Subtle oak-plank floor texture, drawn locally without external assets.
+const floorCanvas=document.createElement('canvas');floorCanvas.width=1024;floorCanvas.height=1024;const fctx=floorCanvas.getContext('2d');fctx.fillStyle='#8d6544';fctx.fillRect(0,0,1024,1024);
+let seed=17;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+for(let row=0;row<12;row++){const y=row*86;let x=-120;while(x<1040){const w=230+rand()*150;const shade= Math.floor(93+rand()*45);fctx.fillStyle=`rgb(${shade+32},${shade+3},${shade-18})`;fctx.fillRect(x,y,w,84);fctx.strokeStyle='rgba(61,39,24,.35)';fctx.lineWidth=2;fctx.strokeRect(x,y,w,84);for(let k=0;k<16;k++){const gy=y+8+rand()*68;fctx.strokeStyle=`rgba(65,38,20,${.035+rand()*.06})`;fctx.lineWidth=1+rand()*2;fctx.beginPath();fctx.moveTo(x+5,gy);fctx.bezierCurveTo(x+w*.25,gy-4,x+w*.7,gy+4,x+w-5,gy+(rand()-.5)*8);fctx.stroke();}x+=w+2;} }
+const floorTex=makeTexture(floorCanvas,true);
+// Room shell: bright white plaster walls, warm brown wooden floor.
+addQuad([[-6,0,-5],[6,0,-5],[6,0,5],[-6,0,5]],[1,1,1],floorTex,[[0,0],[5,0],[5,5],[0,5]],1.0);
+addQuad([[-6,0,-5],[6,0,-5],[6,4,-5],[-6,4,-5]],[0.965,0.955,0.935],null,undefined,1.03);
+addQuad([[-6,0,5],[-6,0,-5],[-6,4,-5],[-6,4,5]],[0.95,0.94,0.92],null,undefined,1.01);
+addQuad([[6,0,-5],[6,0,5],[6,4,5],[6,4,-5]],[0.95,0.94,0.92],null,undefined,1.01);
+addQuad([[-6,4,5],[6,4,5],[6,4,-5],[-6,4,-5]],[0.99,0.985,0.97],null,undefined,1.02);
+// Baseboards
+addQuad([[-5.99,.04,-4.84],[5.99,.04,-4.84],[5.99,.19,-4.84],[-5.99,.19,-4.84]],[0.88,0.86,0.82]);
+addQuad([[-5.84,.04,-4.99],[-5.84,.04,4.99],[-5.84,.19,4.99],[-5.84,.19,-4.99]],[0.88,0.86,0.82]);
+addQuad([[5.84,.04,4.99],[5.84,.04,-4.99],[5.84,.19,-4.99],[5.84,.19,4.99]],[0.88,0.86,0.82]);
+// Ceiling lights, soft warm white panels.
+function lightPanel(x,z,w=1.0,d=.16){const y=3.965;addQuad([[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2]],[1.0,.97,.88],null,undefined,1.4);}
+lightPanel(-3,-2,1.2,.18);lightPanel(0,-2,1.2,.18);lightPanel(3,-2,1.2,.18);lightPanel(-2,2,1.0,.15);lightPanel(2,2,1.0,.15);
+
+const photoCanvases=[],photoTextures=[],photoImages=new Array(10).fill(null);
+function drawPhotoCard(i,img=null){const c=document.createElement('canvas');c.width=512;c.height=384;const x=c.getContext('2d');x.fillStyle='#8b6e55';x.fillRect(0,0,512,384);x.fillStyle='#d8c6ad';x.fillRect(8,8,496,368);x.fillStyle='#faf8f3';x.fillRect(21,20,470,344);x.fillStyle='#ede7dc';x.fillRect(35,34,442,282);
+ if(img){const iw=img.width,ih=img.height,ar=442/282,iar=iw/ih;let sx=0,sy=0,sw=iw,sh=ih;if(iar>ar){sw=ih*ar;sx=(iw-sw)/2;}else{sh=iw/ar;sy=(ih-sh)/2;}x.drawImage(img,sx,sy,sw,sh,35,34,442,282);}else{x.fillStyle='#e3ddd2';x.fillRect(35,34,442,282);x.strokeStyle='#c7b7a3';x.lineWidth=3;x.beginPath();x.arc(255,144,35,0,Math.PI*2);x.stroke();x.beginPath();x.moveTo(105,270);x.lineTo(205,160);x.lineTo(270,225);x.lineTo(345,145);x.lineTo(430,270);x.stroke();x.fillStyle='#9d8b78';x.font='22px Georgia';x.textAlign='center';x.fillText('Xotira uchun joy',256,300);}
+ x.fillStyle='#5b4a3b';x.font='16px Georgia';x.textAlign='center';x.fillText('XOTIRA  '+String(i+1).padStart(2,'0'),256,347);return c;}
+for(let i=0;i<10;i++){const c=drawPhotoCard(i);photoCanvases.push(c);photoTextures.push(makeTexture(c));const col=i%5,row=Math.floor(i/5);const cx=-4.8+col*2.4,cy=row===0?2.75:1.22,w=1.62,h=1.22,z=-4.82;addQuad([[cx-w/2,cy-h/2,z],[cx+w/2,cy-h/2,z],[cx+w/2,cy+h/2,z],[cx-w/2,cy+h/2,z]],[1,1,1],photoTextures[i],undefined,1.05);}
+// A framed letter plaque on the right-hand wall.
+const letterCanvas=document.createElement('canvas');letterCanvas.width=512;letterCanvas.height=640;
+function drawLetterPlaque(text){const c=letterCanvas.getContext('2d');c.fillStyle='#80684f';c.fillRect(0,0,512,640);c.fillStyle='#f6f1e8';c.fillRect(13,13,486,614);c.fillStyle='#fffdf8';c.fillRect(31,31,450,578);c.fillStyle='#8c7056';c.textAlign='center';c.font='italic 34px Georgia';c.fillText('Onajonimga',256,102);c.strokeStyle='#d8c8b5';c.lineWidth=2;c.beginPath();c.moveTo(95,128);c.lineTo(417,128);c.stroke();c.fillStyle='#6e6255';c.font='20px Georgia';const lines=(text||'Sizni juda yaxshi ko‘raman, onajon!').split('\n').slice(0,13);let y=180;for(const line of lines){let words=line.split(' '),buf='';for(const word of words){const test=buf?buf+' '+word:word;if(c.measureText(test).width>350){c.fillText(buf,256,y);y+=32;buf=word;}else buf=test;}if(buf){c.fillText(buf,256,y);y+=32;}if(y>535)break;}c.fillStyle='#a78c70';c.font='italic 19px Georgia';c.fillText('Mehr bilan ♡',256,570);}
+drawLetterPlaque(document.getElementById('letterText').value);
+const letterTex=makeTexture(letterCanvas);addQuad([[5.82,.83,-.72],[5.82,.83,.72],[5.82,2.63,.72],[5.82,2.63,-.72]],[1,1,1],letterTex,undefined,1.08);
+
+// Large heartfelt message board on the opposite wall.
+const loveCanvas=document.createElement('canvas');loveCanvas.width=1024;loveCanvas.height=512;
+function drawLovePlaque(){const c=loveCanvas.getContext('2d');c.clearRect(0,0,1024,512);c.fillStyle='#80684f';c.fillRect(0,0,1024,512);c.fillStyle='#f7f3eb';c.fillRect(15,15,994,482);c.fillStyle='#fffdf8';c.fillRect(34,34,956,444);c.strokeStyle='#d9c7b2';c.lineWidth=3;c.strokeRect(52,52,920,408);c.textAlign='center';c.fillStyle='#a18465';c.font='italic 42px Georgia';c.fillText('Mehr bilan, onajonimga',512,142);c.fillStyle='#5c4b3c';c.font='bold 58px Georgia';c.fillText('OYI, SIZNI JUDA',512,248);c.fillText('YAXSHI KO‘RAMAN',512,326);c.fillStyle='#a18465';c.font='48px Georgia';c.fillText('♡',512,414);}
+drawLovePlaque();const loveTex=makeTexture(loveCanvas);addQuad([[-5.82,.95,2.15],[-5.82,.95,-2.15],[-5.82,3.05,-2.15],[-5.82,3.05,2.15]],[1,1,1],loveTex,undefined,1.06);
+
+// Simple matrix math.
+function perspective(fovy,aspect,near,far){const f=1/Math.tan(fovy/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]);}
+function lookAt(eye,center,up){const z=vec3norm([eye[0]-center[0],eye[1]-center[1],eye[2]-center[2]]),x=vec3norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]),-(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]),-(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]),1]);}
+function multiply(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+let px=0,pz=3.8,yaw=0,pitch=0,locked=false;const keys={};let last=performance.now();
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,1.7);canvas.width=Math.max(1,Math.floor(canvas.clientWidth*dpr));canvas.height=Math.max(1,Math.floor(canvas.clientHeight*dpr));gl.viewport(0,0,canvas.width,canvas.height);}
+window.addEventListener('resize',resize);resize();
+function render(now){const dt=Math.min((now-last)/1000,.04);last=now;let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(f||s){const len=Math.hypot(f,s);f/=len;s/=len;const speed=(keys.ShiftLeft||keys.ShiftRight)?5.0:3.25;px+=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt;pz+=(-Math.cos(yaw)*f+Math.sin(yaw)*s)*speed*dt;px=Math.max(-5.55,Math.min(5.55,px));pz=Math.max(-4.55,Math.min(4.55,pz));}
+ const forward=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)];const eye=[px,1.66,pz],center=[eye[0]+forward[0],eye[1]+forward[1],eye[2]+forward[2]];const view=lookAt(eye,center,[0,1,0]);const proj=perspective(Math.PI/3.1,canvas.width/canvas.height,.08,80);const mvp=multiply(proj,view);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform1i(loc.tex,0);
+ for(const m of meshes){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);const stride=11*4;gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(loc.uv);gl.vertexAttribPointer(loc.uv,2,gl.FLOAT,false,stride,3*4);gl.enableVertexAttribArray(loc.normal);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,stride,5*4);gl.enableVertexAttribArray(loc.color);gl.vertexAttribPointer(loc.color,3,gl.FLOAT,false,stride,8*4);gl.uniform1f(loc.use,m.texture?1:0);gl.uniform1f(loc.light,m.light);if(m.texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,m.texture);}gl.drawArrays(gl.TRIANGLES,0,m.count);}
+ requestAnimationFrame(render);}
+requestAnimationFrame(render);
+
+// Pointer-lock first-person navigation.
+canvas.addEventListener('click',()=>{if(!document.getElementById('startScreen').style.display||document.getElementById('startScreen').style.display!=='none')return;if(!locked)canvas.requestPointerLock?.();});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;document.getElementById('hint').textContent=locked?'W A S D — yurish · Sichqoncha — tabiiy yo‘nalishda qarash · SHIFT — tezroq yurish · ESC — chiqish':'Xonaga qaytish uchun sahnani bosing · W A S D — yurish · Sichqoncha — qarash';});
+document.addEventListener('mousemove',e=>{if(!locked)return;yaw+=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.15,Math.min(1.15,pitch));});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+
+
+// Mobile touch controls: virtual joystick + right-side camera swipe.
+const joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById('joyKnob');
+const sprintTouch=document.getElementById('sprintTouch'),upTouch=document.getElementById('upTouch');
+let joyPointer=null,lookPointer=null,joyCenter={x:0,y:0},lookLast={x:0,y:0};
+function clearVirtual(){keys.KeyW=false;keys.KeyA=false;keys.KeyS=false;keys.KeyD=false;keys.ShiftLeft=false;}
+function applyJoy(dx,dy){
+  const max=43,dist=Math.hypot(dx,dy),scale=dist>max?max/dist:1;
+  const x=dx*scale,y=dy*scale;
+  joyKnob.style.transform=`translate(${x}px,${y}px)`;
+  keys.KeyA=x < -11;keys.KeyD=x > 11;keys.KeyW=y < -11;keys.KeyS=y > 11;
+}
+joyBase.addEventListener('pointerdown',e=>{
+  if(document.getElementById('startScreen').style.display!=='none')return;
+  joyPointer=e.pointerId;joyBase.setPointerCapture(e.pointerId);
+  const r=joyBase.getBoundingClientRect();joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};
+  applyJoy(e.clientX-joyCenter.x,e.clientY-joyCenter.y);e.preventDefault();
+});
+joyBase.addEventListener('pointermove',e=>{if(e.pointerId!==joyPointer)return;applyJoy(e.clientX-joyCenter.x,e.clientY-joyCenter.y);e.preventDefault();});
+function releaseJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyKnob.style.transform='translate(0,0)';keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false;}
+joyBase.addEventListener('pointerup',releaseJoy);joyBase.addEventListener('pointercancel',releaseJoy);
+sprintTouch.addEventListener('pointerdown',e=>{keys.ShiftLeft=true;sprintTouch.setPointerCapture(e.pointerId);e.preventDefault();});
+sprintTouch.addEventListener('pointerup',()=>keys.ShiftLeft=false);sprintTouch.addEventListener('pointercancel',()=>keys.ShiftLeft=false);
+upTouch.addEventListener('pointerdown',e=>{keys.KeyW=true;upTouch.setPointerCapture(e.pointerId);e.preventDefault();});
+upTouch.addEventListener('pointerup',()=>keys.KeyW=false);upTouch.addEventListener('pointercancel',()=>keys.KeyW=false);
+canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||document.getElementById('startScreen').style.display!=='none')return;
+  if(e.clientX>window.innerWidth*.43){lookPointer=e.pointerId;lookLast={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'||e.pointerId!==lookPointer)return;
+  const dx=e.clientX-lookLast.x,dy=e.clientY-lookLast.y;lookLast={x:e.clientX,y:e.clientY};
+  yaw+=dx*.004;pitch-=dy*.003;pitch=Math.max(-1.15,Math.min(1.15,pitch));e.preventDefault();
+});
+function releaseLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
+canvas.addEventListener('pointerup',releaseLook);canvas.addEventListener('pointercancel',releaseLook);
+
+// Photo upload helpers: files stay on this device.
+const slots=document.getElementById('photoSlots');let photoObjectUrls=new Array(10).fill(null);
+function refreshSlotUI(){slots.innerHTML='';let count=photoImages.filter(Boolean).length;document.getElementById('photoCount').textContent=count+'/10';for(let i=0;i<10;i++){const card=document.createElement('div');card.className='slot';const img=document.createElement('img');img.alt='Xotira '+(i+1);img.src=photoObjectUrls[i]||'';if(!photoObjectUrls[i]){img.style.background='linear-gradient(135deg,#eee7dc,#d9cbbb)';img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="100%" height="100%" fill="#e8e0d5"/><text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" fill="#9b8a76" font-family="Georgia" font-size="13">Rasm ${i+1}</text></svg>`);}const meta=document.createElement('div');meta.className='slotmeta';meta.innerHTML=`<span>Ramka ${String(i+1).padStart(2,'0')}</span><span>${photoImages[i]?'✓':'Bo‘sh'}</span>`;const input=document.createElement('input');input.type='file';input.accept='image/*';input.style.display='none';input.addEventListener('change',()=>{if(input.files&&input.files[0])setPhoto(i,input.files[0]);});const btn=document.createElement('button');btn.textContent=photoImages[i]?'Almashtirish':'Rasm tanlash';btn.addEventListener('click',()=>input.click());card.append(img,meta,btn,input);slots.append(card);}}
+function setPhoto(i,file){if(!file.type.startsWith('image/')){toast('Iltimos, rasm faylini tanlang.');return;}if(photoObjectUrls[i])URL.revokeObjectURL(photoObjectUrls[i]);const url=URL.createObjectURL(file);const image=new Image();image.onload=()=>{photoImages[i]=image;photoObjectUrls[i]=url;drawPhotoToCanvas(i,image);refreshSlotUI();toast('Rasm '+(i+1)+'-ramkaga joylandi.');};image.onerror=()=>toast('Bu rasmni ochib bo‘lmadi.');image.src=url;}
+function drawPhotoToCanvas(i,img){const fresh=drawPhotoCard(i,img);const ctx=photoCanvases[i].getContext('2d');ctx.clearRect(0,0,512,384);ctx.drawImage(fresh,0,0);updateTexture(photoTextures[i],photoCanvases[i]);}
+function setMany(files){const list=[...files].filter(f=>f.type.startsWith('image/')).slice(0,10);if(files.length>10)toast('Faqat dastlabki 10 ta rasm tanlandi.');let i=0;for(const file of list){while(i<10&&photoImages[i])i++;if(i>=10)break;setPhoto(i,file);i++;}}
+document.getElementById('chooseManyBtn').addEventListener('click',()=>document.getElementById('multiPhotos').click());document.getElementById('multiPhotos').addEventListener('change',e=>{setMany(e.target.files);e.target.value='';});document.getElementById('clearPhotosBtn').addEventListener('click',()=>{for(let i=0;i<10;i++){photoImages[i]=null;if(photoObjectUrls[i])URL.revokeObjectURL(photoObjectUrls[i]);photoObjectUrls[i]=null;const c=drawPhotoCard(i);photoCanvases[i].getContext('2d').drawImage(c,0,0);updateTexture(photoTextures[i],photoCanvases[i]);}refreshSlotUI();toast('Barcha ramkalar tozalandi.');});refreshSlotUI();
+
+// Letter: editable, saved only in this browser.
+const letterText=document.getElementById('letterText');try{const saved=localStorage.getItem('onamLetterText');if(saved)letterText.value=saved;}catch(e){}
+drawLetterPlaque(letterText.value);updateTexture(letterTex,letterCanvas);
+function saveLetter(){try{localStorage.setItem('onamLetterText',letterText.value);}catch(e){}drawLetterPlaque(letterText.value);updateTexture(letterTex,letterCanvas);toast('Onangizga maktub saqlandi.');document.getElementById('letterOverlay').style.display='none';}
+document.getElementById('saveLetterBtn').addEventListener('click',saveLetter);
+
+// Original soft ambient sound, with optional local audio file.
+let audioCtx=null,masterGain=null,ambientTimer=null,ambientOn=false;let chordIndex=0;const chords=[[220,261.63,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66]];const melodies=[[392,329.63,293.66],[349.23,293.66,261.63],[329.63,261.63,220],[293.66,261.63,329.63]];
+const uploadedAudio=document.getElementById('uploadedAudio');let uploadedURL=null;let volume=.12;
+function setVolume(v){volume=Number(v)/100;if(masterGain)masterGain.gain.setTargetAtTime(volume, audioCtx.currentTime,.25);uploadedAudio.volume=Math.min(.35,volume);}
+function tone(freq,start,duration,amp,type='sine'){const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),start+1.0);gain.gain.setValueAtTime(Math.max(.0002,amp),start+duration-1.0);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(masterGain);osc.start(start);osc.stop(start+duration+.05);}
+function playChord(){if(!ambientOn||!audioCtx)return;const now=audioCtx.currentTime;const ch=chords[chordIndex%4],mel=melodies[chordIndex%4];ch.forEach((f,j)=>tone(f,now+j*.08,5.8,.018,'sine'));tone(mel[0],now+.9,2.7,.012,'triangle');tone(mel[1],now+2.5,2.8,.010,'sine');tone(mel[2],now+4.1,2.7,.009,'triangle');chordIndex++;}
+async function startAmbient(){if(uploadedAudio.src){uploadedAudio.pause();uploadedAudio.currentTime=0;}if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=volume;masterGain.connect(audioCtx.destination);}if(audioCtx.state==='suspended')await audioCtx.resume();if(ambientOn)return;ambientOn=true;playChord();ambientTimer=setInterval(playChord,5800);updateMusicUI();}
+function stopAmbient(){ambientOn=false;if(ambientTimer){clearInterval(ambientTimer);ambientTimer=null;}if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.35);updateMusicUI();}
+function updateMusicUI(){const active=ambientOn||(!uploadedAudio.paused&&uploadedAudio.src);document.getElementById('ambientBtn').textContent=(ambientOn||(!uploadedAudio.paused&&uploadedAudio.src))?'Ⅱ To‘xtatish':'▶ Tinglash';document.getElementById('musicBtnText').textContent=active?'Musiqa yoqilgan':'Musiqa';document.getElementById('musicStatus').textContent=active?'Musiqa ijro etilmoqda.':'Musiqa hozir o‘chiq.';}
+document.getElementById('ambientBtn').addEventListener('click',async()=>{if(ambientOn)stopAmbient();else if(uploadedAudio.src&&!uploadedAudio.paused){uploadedAudio.pause();updateMusicUI();}else await startAmbient();});document.getElementById('volumeSlider').addEventListener('input',e=>setVolume(e.target.value));
+document.getElementById('chooseAudioBtn').addEventListener('click',()=>document.getElementById('audioFile').click());document.getElementById('audioFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;stopAmbient();if(uploadedURL)URL.revokeObjectURL(uploadedURL);uploadedURL=URL.createObjectURL(file);uploadedAudio.src=uploadedURL;uploadedAudio.volume=Math.min(.35,volume);try{await uploadedAudio.play();toast('Tanlangan musiqa ijro etilmoqda.');}catch(err){toast('Musiqani ijro etish uchun yana Musiqa tugmasini bosing.');}updateMusicUI();e.target.value='';});uploadedAudio.addEventListener('play',updateMusicUI);uploadedAudio.addEventListener('pause',updateMusicUI);
+
+document.getElementById('musicBtn').addEventListener('click',()=>showOverlay('musicOverlay'));
+
+// Dialogs and controls.
+function showOverlay(id){document.getElementById(id).style.display='flex';if(document.pointerLockElement)document.exitPointerLock();}
+function closeOverlay(id){document.getElementById(id).style.display='none';}
+document.getElementById('photosBtn').addEventListener('click',()=>showOverlay('photosOverlay'));document.getElementById('welcomePhotosBtn').addEventListener('click',()=>showOverlay('photosOverlay'));document.getElementById('letterBtn').addEventListener('click',()=>showOverlay('letterOverlay'));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeOverlay(b.dataset.close)));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.style.display='none';}));
+function enterRoom(){document.getElementById('startScreen').style.display='none';canvas.focus();if(!window.matchMedia('(pointer:coarse)').matches)canvas.requestPointerLock?.();}
+document.getElementById('enterBtn').addEventListener('click',enterRoom);
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',2200);}
+// Keep keyboard controls from scrolling page while using the room.
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&document.activeElement!==letterText)e.preventDefault();},{passive:false});
+})();
+</script>
+</body>
+</html>
